@@ -5,6 +5,7 @@ import sqlite3
 from typing import Any
 
 from backend.casting import jobs as job_svc
+from backend import weighing
 
 
 def daily_summary(conn: sqlite3.Connection) -> dict[str, Any]:
@@ -19,6 +20,9 @@ def daily_summary(conn: sqlite3.Connection) -> dict[str, Any]:
         "buckets": buckets,
         "trial_jobs": int(trials),
         "scrap_or_shadow": int(scrap),
+        # resincast-14：已浇完只认同笔对齐正式笔；分笔/影子差重不计
+        "poured_complete": weighing.poured_complete_count(conn),
+        "weigh_unaligned": weighing.weigh_unaligned_count(conn),
     }
 
 
@@ -70,4 +74,5 @@ def compose_shift_report(conn: sqlite3.Connection) -> dict[str, Any]:
         "molds": mold_utilization(conn),
         "pails": pail_turnover(conn),
         "bays": bay_heatmap(conn),
+        "weigh": weighing.reconciliation(conn),
     }

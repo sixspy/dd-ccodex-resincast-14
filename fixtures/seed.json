@@ -223,6 +223,69 @@
       "note": ""
     }
   ],
+  "weigh_pens": [
+    {
+      "id": 1,
+      "pen_code": "PEN-RC-251125-07-JIA-0001",
+      "job_id": 4,
+      "pail_id": 2,
+      "mode": "jia",
+      "status": "aligned",
+      "pour_weight_g": 2100,
+      "return_weight_g": 95,
+      "basin_scraped": 1,
+      "diff_g": 2005,
+      "lane_note_ids": "[]",
+      "operator": "cast01",
+      "created_at": "2025-11-27T15:00:00+00:00",
+      "aligned_at": "2025-11-27T15:05:00+00:00"
+    }
+  ],
+  "weigh_lane_notes": [
+    {
+      "id": 1,
+      "note_code": "LANE-RC25120102-POUR-01",
+      "job_id": 2,
+      "lane": "pour",
+      "weight_g": 1850,
+      "basin_scraped": 0,
+      "status": "separate",
+      "pen_id": null,
+      "operator": "cast01",
+      "created_at": "2025-12-01T04:05:00+00:00",
+      "paired_at": ""
+    },
+    {
+      "id": 2,
+      "note_code": "LANE-RC25120102-RET-01",
+      "job_id": 2,
+      "lane": "return",
+      "weight_g": 120,
+      "basin_scraped": 1,
+      "status": "separate",
+      "pen_id": null,
+      "operator": "cast01",
+      "created_at": "2025-12-01T04:25:00+00:00",
+      "paired_at": ""
+    }
+  ],
+  "shadow_diff_weights": [
+    {
+      "id": 1,
+      "job_id": 2,
+      "pour_weight_g": 1850,
+      "return_weight_g": 120,
+      "diff_g": 1730,
+      "state": "await_pair",
+      "reason": "历史分笔事故：浇出 1850g 与刮净回称 120g 记成两笔，余料一路动了库存而浇出栏仍旧数，未经同笔对齐升正",
+      "lane_pour_note_id": 1,
+      "lane_return_note_id": 2,
+      "pen_id": null,
+      "operator": "cast01",
+      "created_at": "2025-12-01T04:26:00+00:00",
+      "updated_at": "2025-12-01T05:00:00+00:00"
+    }
+  ],
   "hardness_samples": [
     {
       "id": 1,

@@ -41,6 +41,22 @@ const RcApi = {
   pourWeight(body) {
     return this.json('/api/actions/pour-weight', { method: 'POST', body: JSON.stringify(body) });
   },
+  // resincast-14：同笔对齐写口（甲）与分路/升正/对账（乙）
+  weighPen(body) {
+    return this.json('/api/actions/weigh-pen', { method: 'POST', body: JSON.stringify(body) });
+  },
+  weighLane(body) {
+    return this.json('/api/actions/weigh-lane', { method: 'POST', body: JSON.stringify(body) });
+  },
+  weighPair(jobId) {
+    return this.json('/api/actions/weigh-pair', {
+      method: 'POST',
+      body: JSON.stringify({ job_id: jobId }),
+    });
+  },
+  weighReconciliation() {
+    return this.json('/api/weigh/reconciliation');
+  },
   enterCure(body) {
     return this.json('/api/actions/enter-cure', { method: 'POST', body: JSON.stringify(body) });
   },

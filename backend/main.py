@@ -10,12 +10,12 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import actions_svc, ops_manual, ref_catalog, reports_svc
+from backend import actions_svc, ops_manual, ref_catalog, reports_svc, weighing
 from backend.casting import jobs as job_svc
 from backend.config import APP_TITLE, APP_VERSION, static_root
 from backend.cure import bays as bay_svc
 from backend.cure import telemetry as cure_telemetry
-from backend.db import bootstrap
+from backend.db import bootstrap, connect
 from backend.inventory import pails as pail_svc
 from backend.portal import auth
 from backend.qa import hardness as qa_svc
@@ -139,6 +139,9 @@ def api_metrics_summary(
         "buckets": buckets,
         "busy_bays": busy_bays,
         "low_pails": low_pails,
+        # resincast-14：已浇完只数同笔对齐；分笔/影子差重不计
+        "poured_complete": weighing.poured_complete_count(conn()),
+        "weigh_unaligned": weighing.weigh_unaligned_count(conn()),
     }
 
 
@@ -150,6 +153,7 @@ def api_jobs(
 ):
     _user(authorization, x_token)
     items = job_svc.list_jobs(conn(), status=status)
+    weighing.annotate_jobs(conn(), items)
     return {"ok": True, "items": items}
 
 
@@ -161,6 +165,7 @@ def api_job_detail(
 ):
     _user(authorization, x_token)
     job = job_svc.get_job(conn(), job_id)
+    job["weigh"] = weighing.job_alignment(conn(), job_id)
     tl = job_svc.timeline(conn(), job_id)
     return {"ok": True, "job": job, "timeline": tl}
 
@@ -246,6 +251,7 @@ class PourWeightBody(BaseModel):
     pour_weight_g: float
     return_weight_g: float | None = None
     same_pen: bool = True
+    basin_scraped: bool = True
 
 
 @app.post("/api/actions/pour-weight")
@@ -262,8 +268,104 @@ def api_pour_weight(
         return_weight_g=body.return_weight_g,
         operator=user["username"],
         same_pen=body.same_pen,
+        basin_scraped=body.basin_scraped,
     )
     return {"ok": True, "job": job}
+
+
+class WeighPenBody(BaseModel):
+    """甲写法：浇出克数 + 刮净余料回称同笔事务。"""
+
+    job_id: int
+    pour_weight_g: float
+    return_weight_g: float | None = None
+    basin_scraped: bool = True
+
+
+@app.post("/api/actions/weigh-pen")
+def api_weigh_pen(
+    body: WeighPenBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    user = _user(authorization, x_token, write=True)
+    # 同笔写口自持连接/事务，避免并发双路共享单连接
+    c = connect()
+    try:
+        result = actions_svc.record_same_pen_weigh(
+            c,
+            job_id=body.job_id,
+            pour_weight_g=body.pour_weight_g,
+            return_weight_g=body.return_weight_g,
+            basin_scraped=body.basin_scraped,
+            operator=user["username"],
+        )
+        return {"ok": True, **result}
+    finally:
+        c.close()
+
+
+class WeighLaneBody(BaseModel):
+    """乙写法分路：lane=pour 浇出 / lane=return 刮净回称。"""
+
+    job_id: int
+    lane: str
+    weight_g: float
+    basin_scraped: bool = False
+    note_code: str | None = None
+
+
+@app.post("/api/actions/weigh-lane")
+def api_weigh_lane(
+    body: WeighLaneBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    user = _user(authorization, x_token, write=True)
+    c = connect()
+    try:
+        result = actions_svc.record_weigh_lane(
+            c,
+            job_id=body.job_id,
+            lane=body.lane,
+            weight_g=body.weight_g,
+            basin_scraped=body.basin_scraped,
+            note_code=body.note_code,
+            operator=user["username"],
+        )
+        return {"ok": True, **result}
+    finally:
+        c.close()
+
+
+class WeighPairBody(BaseModel):
+    job_id: int
+
+
+@app.post("/api/actions/weigh-pair")
+def api_weigh_pair(
+    body: WeighPairBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    user = _user(authorization, x_token, write=True)
+    c = connect()
+    try:
+        result = actions_svc.promote_yi_pen(
+            c, job_id=body.job_id, operator=user["username"]
+        )
+        return {"ok": True, **result}
+    finally:
+        c.close()
+
+
+@app.get("/api/weigh/reconciliation")
+def api_weigh_reconciliation(
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    _user(authorization, x_token)
+    return {"ok": True, "reconciliation": weighing.reconciliation(conn())}
 
 
 class CureBody(BaseModel):

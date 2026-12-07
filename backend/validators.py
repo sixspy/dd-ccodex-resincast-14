@@ -29,6 +29,16 @@ def check_pour_weight(grams: float) -> float:
     return grams
 
 
+def check_return_weight(grams: float) -> float:
+    """刮净余料回称重量：必须为正且不超过同一台秤量程。"""
+    if grams is None or float(grams) <= 0:
+        raise RuleError("余料回称重量须为正")
+    g = float(grams)
+    if g > POUR_WEIGHT_MAX_G:
+        raise RuleError("余料回称重量超过秤量程")
+    return g
+
+
 def check_hardness(hb: float) -> float:
     if hb < HARDNESS_MIN_HB or hb > HARDNESS_MAX_HB:
         raise RuleError("硬度读数超出工艺窗口")

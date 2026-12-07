@@ -130,9 +130,63 @@ CREATE TABLE IF NOT EXISTS job_timeline (
   at TEXT NOT NULL
 );
 
+-- resincast-14：同笔对齐台账。一笔 = 一张工单的一次刮净回称称重，
+-- 同时承载浇出克数与余料回称克数；只有 aligned 笔是正式账。
+CREATE TABLE IF NOT EXISTS weigh_pens (
+  id INTEGER PRIMARY KEY,
+  pen_code TEXT NOT NULL UNIQUE,
+  job_id INTEGER NOT NULL REFERENCES casting_jobs(id),
+  pail_id INTEGER REFERENCES resin_pails(id),
+  mode TEXT NOT NULL DEFAULT 'jia',
+  status TEXT NOT NULL DEFAULT 'aligned',
+  pour_weight_g REAL NOT NULL,
+  return_weight_g REAL NOT NULL,
+  basin_scraped INTEGER NOT NULL DEFAULT 1,
+  diff_g REAL NOT NULL DEFAULT 0,
+  lane_note_ids TEXT NOT NULL DEFAULT '[]',
+  operator TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  aligned_at TEXT NOT NULL DEFAULT ''
+);
+
+-- resincast-14：浇出 / 回称两路分笔流水（争用各写各的，本身不算对齐）。
+CREATE TABLE IF NOT EXISTS weigh_lane_notes (
+  id INTEGER PRIMARY KEY,
+  note_code TEXT NOT NULL UNIQUE,
+  job_id INTEGER NOT NULL REFERENCES casting_jobs(id),
+  lane TEXT NOT NULL,
+  weight_g REAL NOT NULL,
+  basin_scraped INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'separate',
+  pen_id INTEGER,
+  operator TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  paired_at TEXT NOT NULL DEFAULT ''
+);
+
+-- resincast-14 乙写法：未咬合差额只进影子差重条，升正前不动正式两栏。
+CREATE TABLE IF NOT EXISTS shadow_diff_weights (
+  id INTEGER PRIMARY KEY,
+  job_id INTEGER NOT NULL UNIQUE REFERENCES casting_jobs(id),
+  pour_weight_g REAL NOT NULL DEFAULT 0,
+  return_weight_g REAL NOT NULL DEFAULT 0,
+  diff_g REAL NOT NULL DEFAULT 0,
+  state TEXT NOT NULL DEFAULT 'await_pair',
+  reason TEXT NOT NULL DEFAULT '',
+  lane_pour_note_id INTEGER,
+  lane_return_note_id INTEGER,
+  pen_id INTEGER,
+  operator TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON casting_jobs(status);
 CREATE INDEX IF NOT EXISTS idx_claims_active ON mold_claims(mold_id, active);
 CREATE INDEX IF NOT EXISTS idx_bays_status ON cure_bays(status);
+CREATE INDEX IF NOT EXISTS idx_weigh_pens_job ON weigh_pens(job_id);
+CREATE INDEX IF NOT EXISTS idx_lane_notes_job ON weigh_lane_notes(job_id);
+CREATE INDEX IF NOT EXISTS idx_shadow_state ON shadow_diff_weights(state);
 """
 
 
@@ -146,6 +200,8 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(str(p), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    # 双路并发写口时让 SQLite 写锁等待而不是立刻 database is locked
+    conn.execute("PRAGMA busy_timeout = 10000")
     return conn
 
 
@@ -280,6 +336,77 @@ def _insert_sample(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
     )
 
 
+def _insert_weigh_pen(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
+    conn.execute(
+        """INSERT OR IGNORE INTO weigh_pens
+        (id, pen_code, job_id, pail_id, mode, status, pour_weight_g, return_weight_g,
+         basin_scraped, diff_g, lane_note_ids, operator, created_at, aligned_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (
+            row["id"],
+            row["pen_code"],
+            row["job_id"],
+            row.get("pail_id"),
+            row.get("mode", "jia"),
+            row.get("status", "aligned"),
+            row["pour_weight_g"],
+            row["return_weight_g"],
+            row.get("basin_scraped", 1),
+            row.get("diff_g", 0),
+            row.get("lane_note_ids", "[]"),
+            row.get("operator", ""),
+            row["created_at"],
+            row.get("aligned_at", row["created_at"]),
+        ),
+    )
+
+
+def _insert_lane_note(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
+    conn.execute(
+        """INSERT OR IGNORE INTO weigh_lane_notes
+        (id, note_code, job_id, lane, weight_g, basin_scraped, status, pen_id,
+         operator, created_at, paired_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+        (
+            row["id"],
+            row["note_code"],
+            row["job_id"],
+            row["lane"],
+            row["weight_g"],
+            row.get("basin_scraped", 0),
+            row.get("status", "separate"),
+            row.get("pen_id"),
+            row.get("operator", ""),
+            row["created_at"],
+            row.get("paired_at", ""),
+        ),
+    )
+
+
+def _insert_shadow(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
+    conn.execute(
+        """INSERT OR IGNORE INTO shadow_diff_weights
+        (id, job_id, pour_weight_g, return_weight_g, diff_g, state, reason,
+         lane_pour_note_id, lane_return_note_id, pen_id, operator, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (
+            row["id"],
+            row["job_id"],
+            row.get("pour_weight_g", 0),
+            row.get("return_weight_g", 0),
+            row.get("diff_g", 0),
+            row.get("state", "await_pair"),
+            row.get("reason", ""),
+            row.get("lane_pour_note_id"),
+            row.get("lane_return_note_id"),
+            row.get("pen_id"),
+            row.get("operator", ""),
+            row["created_at"],
+            row.get("updated_at", row["created_at"]),
+        ),
+    )
+
+
 def load_seed(conn: sqlite3.Connection, fixture_path: Path | None = None) -> None:
     path = fixture_path or FIXTURES
     if not path.exists():
@@ -297,6 +424,12 @@ def load_seed(conn: sqlite3.Connection, fixture_path: Path | None = None) -> Non
         _insert_bay(conn, b)
     for j in data.get("casting_jobs", []):
         _insert_job(conn, j)
+    for p in data.get("weigh_pens", []):
+        _insert_weigh_pen(conn, p)
+    for n in data.get("weigh_lane_notes", []):
+        _insert_lane_note(conn, n)
+    for s in data.get("shadow_diff_weights", []):
+        _insert_shadow(conn, s)
     for s in data.get("hardness_samples", []):
         _insert_sample(conn, s)
     conn.commit()

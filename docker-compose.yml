@@ -8,6 +8,12 @@ services:
     environment:
       RESINCAST_DB: /data/resincast.sqlite3
       RESINCAST_STATIC: /app/frontend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:13711/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
 
 volumes:
   resincast_data:

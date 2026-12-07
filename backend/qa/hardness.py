@@ -8,6 +8,7 @@ from backend.config import JOB_STATUS_DEMOLD, JOB_STATUS_RELEASE
 from backend.db import row_to_dict, utc_now
 from backend.rules import RuleError, require_non_empty, require_positive
 from backend import validators as vld
+from backend import weighing
 
 
 def list_samples(
@@ -136,6 +137,8 @@ def try_mark_release(
         ).fetchone()
     if not int(stamp["vacuum_stamp"]) or not int(stamp["hardness_stamp"]):
         raise RuleError("出库戳记不完整：须同时具备真空与硬度双戳")
+    # resincast-14：硬度页不参与克数，但合格样不得掩盖浇出/回称分笔
+    weighing.assert_job_aligned(conn, job_id)
     now = utc_now()
     conn.execute(
         """

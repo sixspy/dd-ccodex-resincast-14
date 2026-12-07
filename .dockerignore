@@ -1,0 +1,10 @@
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.git/
+**/node_modules/
+frontend/node_modules/
+*.sqlite3
+data/*.db
+.venv/
+venv/
