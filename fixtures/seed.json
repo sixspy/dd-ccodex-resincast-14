@@ -1,0 +1,248 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "cast01",
+      "password": "cast01",
+      "display_name": "冷铸甲班",
+      "role": "operator"
+    },
+    {
+      "id": 2,
+      "username": "qa02",
+      "password": "qa-demo",
+      "display_name": "质检乙组",
+      "role": "qa"
+    }
+  ],
+  "resin_recipes": [
+    {
+      "id": 1,
+      "recipe_code": "PU-320",
+      "resin_type": "聚氨酯浇材",
+      "hardener_pct": 12.5,
+      "filler_pct": 28.0,
+      "mix_minutes": 4,
+      "note": "叶轮系列默认"
+    },
+    {
+      "id": 2,
+      "recipe_code": "EP-110",
+      "resin_type": "环氧树脂",
+      "hardener_pct": 18.0,
+      "filler_pct": 15.0,
+      "mix_minutes": 6,
+      "note": "阀体厚壁"
+    },
+    {
+      "id": 3,
+      "recipe_code": "CLR-09",
+      "resin_type": "透明浇材",
+      "hardener_pct": 10.0,
+      "filler_pct": 5.0,
+      "mix_minutes": 3,
+      "note": "罩壳透明件"
+    }
+  ],
+  "resin_pails": [
+    {
+      "id": 1,
+      "pail_code": "PAIL-A01",
+      "recipe_id": 1,
+      "batch_lot": "L2025-1101",
+      "gross_kg": 180.0,
+      "remain_kg": 132.5,
+      "opened_at": "2025-11-01T08:00:00+00:00",
+      "status": "在库",
+      "location": "A区-架1"
+    },
+    {
+      "id": 2,
+      "pail_code": "PAIL-B02",
+      "recipe_id": 2,
+      "batch_lot": "L2025-1108",
+      "gross_kg": 200.0,
+      "remain_kg": 48.2,
+      "opened_at": "2025-11-08T09:30:00+00:00",
+      "status": "在库",
+      "location": "B区-架2"
+    },
+    {
+      "id": 3,
+      "pail_code": "PAIL-C03",
+      "recipe_id": 3,
+      "batch_lot": "L2025-1110",
+      "gross_kg": 120.0,
+      "remain_kg": 3.6,
+      "opened_at": "2025-11-10T07:15:00+00:00",
+      "status": "在库",
+      "location": "C区-脱气柜"
+    }
+  ],
+  "molds": [
+    {
+      "id": 1,
+      "mold_code": "MOLD-A-01",
+      "cavity_name": "双叶面叶轮",
+      "clamp_sensor_ok": 1,
+      "vacuum_line_ok": 1,
+      "status": "空闲",
+      "last_job_id": null
+    },
+    {
+      "id": 2,
+      "mold_code": "MOLD-B-02",
+      "cavity_name": "三通阀体",
+      "clamp_sensor_ok": 1,
+      "vacuum_line_ok": 1,
+      "status": "占用",
+      "last_job_id": 2
+    },
+    {
+      "id": 3,
+      "mold_code": "MOLD-C-03",
+      "cavity_name": "上盖罩壳",
+      "clamp_sensor_ok": 1,
+      "vacuum_line_ok": 0,
+      "status": "空闲",
+      "last_job_id": null
+    }
+  ],
+  "cure_bays": [
+    {
+      "id": 1,
+      "bay_code": "BAY-N1",
+      "zone": "北排",
+      "probe_ok": 1,
+      "target_c": 42.0,
+      "status": "固化中",
+      "current_job_id": 3
+    },
+    {
+      "id": 2,
+      "bay_code": "BAY-N2",
+      "zone": "北排",
+      "probe_ok": 1,
+      "target_c": 40.0,
+      "status": "空闲",
+      "current_job_id": null
+    },
+    {
+      "id": 3,
+      "bay_code": "BAY-S1",
+      "zone": "南排",
+      "probe_ok": 0,
+      "target_c": 38.0,
+      "status": "空闲",
+      "current_job_id": null
+    }
+  ],
+  "casting_jobs": [
+    {
+      "id": 1,
+      "job_code": "RC-251201-01",
+      "mold_id": 1,
+      "recipe_id": 1,
+      "pail_id": 1,
+      "status": "在浇注",
+      "is_trial": 0,
+      "pour_weight_g": 0,
+      "return_weight_g": 0,
+      "vacuum_kpa": 92,
+      "clamp_ok": 1,
+      "archived": 0,
+      "hardness_prefilled": 0,
+      "demold_checked": 0,
+      "bay_id": null,
+      "created_at": "2025-12-01T06:00:00+00:00",
+      "updated_at": "2025-12-01T06:20:00+00:00",
+      "operator": "cast01",
+      "note": ""
+    },
+    {
+      "id": 2,
+      "job_code": "RC-251201-02",
+      "mold_id": 2,
+      "recipe_id": 2,
+      "pail_id": 2,
+      "status": "待脱模",
+      "is_trial": 0,
+      "pour_weight_g": 1850,
+      "return_weight_g": 120,
+      "vacuum_kpa": 89,
+      "clamp_ok": 1,
+      "archived": 1,
+      "hardness_prefilled": 0,
+      "demold_checked": 0,
+      "bay_id": null,
+      "created_at": "2025-11-28T08:00:00+00:00",
+      "updated_at": "2025-12-01T05:00:00+00:00",
+      "operator": "cast01",
+      "note": ""
+    },
+    {
+      "id": 3,
+      "job_code": "RC-251130-T1",
+      "mold_id": 1,
+      "recipe_id": 1,
+      "pail_id": 1,
+      "status": "固化中",
+      "is_trial": 1,
+      "pour_weight_g": 920,
+      "return_weight_g": 45,
+      "vacuum_kpa": 91,
+      "clamp_ok": 1,
+      "archived": 0,
+      "hardness_prefilled": 0,
+      "demold_checked": 0,
+      "bay_id": 1,
+      "created_at": "2025-11-30T10:00:00+00:00",
+      "updated_at": "2025-11-30T12:00:00+00:00",
+      "operator": "cast01",
+      "note": "试铸批次"
+    },
+    {
+      "id": 4,
+      "job_code": "RC-251125-07",
+      "mold_id": 2,
+      "recipe_id": 2,
+      "pail_id": 2,
+      "status": "合格待出",
+      "is_trial": 0,
+      "pour_weight_g": 2100,
+      "return_weight_g": 95,
+      "vacuum_kpa": 90,
+      "clamp_ok": 1,
+      "archived": 1,
+      "hardness_prefilled": 0,
+      "demold_checked": 1,
+      "bay_id": null,
+      "created_at": "2025-11-25T07:00:00+00:00",
+      "updated_at": "2025-11-27T16:00:00+00:00",
+      "operator": "cast01",
+      "note": ""
+    }
+  ],
+  "hardness_samples": [
+    {
+      "id": 1,
+      "sample_code": "HB-251201-02",
+      "job_id": 2,
+      "shored_hb": null,
+      "result": "待检",
+      "taken_at": "2025-12-01T04:30:00+00:00",
+      "resulted_at": "",
+      "operator": "qa02"
+    },
+    {
+      "id": 2,
+      "sample_code": "HB-251125-07",
+      "job_id": 4,
+      "shored_hb": 78.5,
+      "result": "合格",
+      "taken_at": "2025-11-26T08:00:00+00:00",
+      "resulted_at": "2025-11-26T12:00:00+00:00",
+      "operator": "qa02"
+    }
+  ]
+}

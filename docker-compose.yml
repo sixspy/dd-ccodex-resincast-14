@@ -1,0 +1,13 @@
+services:
+  resincast:
+    build: .
+    ports:
+      - "13924:13711"
+    volumes:
+      - resincast_data:/data
+    environment:
+      RESINCAST_DB: /data/resincast.sqlite3
+      RESINCAST_STATIC: /app/frontend
+
+volumes:
+  resincast_data:

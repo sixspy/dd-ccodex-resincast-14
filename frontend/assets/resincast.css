@@ -1,0 +1,152 @@
+.rc-body {
+  margin: 0;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(165deg, #1a1408 0%, #2b2210 40%, #1f1a0e 100%);
+  color: #f5e6c8;
+  min-height: 100vh;
+}
+.rc-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 3rem;
+}
+.rc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 183, 77, 0.35);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.rc-brand {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ffcc80;
+}
+.rc-nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.rc-nav button {
+  background: rgba(255, 152, 0, 0.12);
+  border: 1px solid rgba(255, 183, 77, 0.4);
+  color: #ffe0b2;
+  padding: 0.35rem 0.85rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.rc-nav button.active {
+  background: rgba(255, 152, 0, 0.35);
+  border-color: #ffb74d;
+}
+.rc-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.rc-tile {
+  background: linear-gradient(145deg, rgba(255, 167, 38, 0.18), rgba(62, 39, 7, 0.85));
+  border: 1px solid rgba(255, 193, 7, 0.45);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.rc-tile h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  color: #ffcc80;
+  font-weight: 500;
+}
+.rc-tile .num {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #fff8e1;
+}
+.rc-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.rc-btn-primary {
+  background: #ff9800;
+  color: #1a1408;
+  border: none;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rc-btn-ghost {
+  background: transparent;
+  color: #ffcc80;
+  border: 1px solid rgba(255, 183, 77, 0.5);
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.rc-card {
+  background: rgba(30, 24, 12, 0.92);
+  border: 1px solid rgba(255, 183, 77, 0.25);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.rc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.rc-table th, .rc-table td {
+  border-bottom: 1px solid rgba(255, 183, 77, 0.15);
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+}
+.rc-table th { color: #ffb74d; font-weight: 600; }
+.rc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+.rc-modal {
+  background: #2a2214;
+  border: 1px solid #ffb74d;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  min-width: 320px;
+  max-width: 520px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+}
+.rc-modal h2 { margin-top: 0; color: #ffcc80; }
+.rc-field { margin-bottom: 0.75rem; }
+.rc-field label { display: block; font-size: 0.85rem; color: #ffe0b2; margin-bottom: 0.25rem; }
+.rc-field input, .rc-field select {
+  width: 100%;
+  padding: 0.45rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 183, 77, 0.4);
+  background: #1a1408;
+  color: #fff8e1;
+}
+.rc-flash {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+}
+.rc-flash.err { background: rgba(198, 40, 40, 0.25); color: #ffcdd2; }
+.rc-flash.ok { background: rgba(56, 142, 60, 0.25); color: #c8e6c9; }
+.rc-login-box {
+  max-width: 400px;
+  margin: 4rem auto;
+  padding: 2rem;
+  background: rgba(42, 34, 20, 0.95);
+  border: 1px solid #ffb74d;
+  border-radius: 14px;
+}
